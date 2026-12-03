@@ -1,0 +1,60 @@
+/* Bar Wheel. Colors, fonts and .pane come from the site stylesheet. */
+.bw { container-type: inline-size; max-width: 82rem; }
+.bw-clear { margin-left: auto; }
+.bw .bw-clear button:disabled { opacity: 0.5; cursor: default; }
+.bw #clear-yes { border-color: var(--love); }
+.bw-add { max-width: 32rem; margin-bottom: 1.5rem; }
+.bw-head { display: flex; flex-wrap: wrap; gap: 0 1rem; align-items: baseline; margin-bottom: 1.25rem; }
+.bw-head h1 { font-size: 1.25rem; }
+.bw-head p, .bw-empty { color: var(--subtle); }
+.bw-grid, .bw-side { display: grid; gap: 1.25rem; grid-template-columns: minmax(0, 1fr); align-content: start; }
+@container (min-width: 46rem) {
+  .bw-grid { grid-template-columns: minmax(0, 1fr) 21rem; }
+  .bw-wheel { position: sticky; top: 1rem; align-self: start; }
+  #history { max-height: 26rem; overflow-y: auto; }
+}
+#wheel svg { display: block; margin: 0 auto; }
+
+.bw input, .bw select, .bw button {
+  font: inherit; color: var(--text); background: var(--surface);
+  border: 1px solid var(--muted); border-radius: 4px; padding: 0.35rem 0.6rem; min-width: 0;
+}
+.bw button { cursor: pointer; background: var(--overlay); }
+.bw button:hover { border-color: var(--iris); }
+.bw .bw-primary { background: var(--iris); border-color: var(--iris); color: var(--base); font-weight: 700; flex: 1; }
+.bw :focus-visible { outline: 2px solid var(--iris); outline-offset: 2px; }
+.bw ::placeholder { color: var(--subtle); opacity: 1; }
+.bw-field { display: grid; gap: 0.2rem; margin-bottom: 0.6rem; }
+.bw-row { display: grid; grid-template-columns: minmax(0, 1fr) 6.5rem auto; gap: 0.4rem; margin-bottom: 0.4rem; }
+.bw-actions, .bw-inline { display: flex; gap: 0.4rem; }
+.bw-inline { align-items: center; margin-bottom: 0.4rem; }
+.bw-inline input { flex: 1; }
+.bw-total { min-width: 6rem; text-align: right; color: var(--subtle); font-variant-numeric: tabular-nums; }
+.bw-error { color: var(--love); margin-top: 0.5rem; }
+
+#history { margin: 0; padding: 0; list-style: none; }
+.bw .bw-entry { display: block; width: 100%; text-align: left; background: none; border-color: var(--overlay); border-left: 4px solid var(--entry); margin-bottom: 0.4rem; }
+.bw .bw-entry:hover { border-color: var(--entry); }
+.bw .bw-entry[aria-pressed="true"] { border-color: var(--entry); background: var(--surface); }
+.bw-entry__top, .bw-entry__item { display: flex; justify-content: space-between; gap: 1rem; overflow-wrap: anywhere; }
+.bw-entry strong, #tip.has-entry strong { color: var(--entry); }
+.bw-entry time { color: var(--subtle); font-size: 0.8rem; white-space: nowrap; }
+.bw-entry__item { color: var(--subtle); }
+.bw-entry__item span:last-child { color: var(--text); white-space: nowrap; }
+
+.bw-track { fill: var(--overlay); opacity: 0.6; }
+/* Each entry keeps one of the site's code colors, in --entry (set in wheel.js). */
+.bw-chunk { fill: var(--entry); }
+.bw-chunk.is-off { opacity: 0.25; }
+.bw-chunk:hover, .bw-chunk:focus { opacity: 1; stroke: var(--text); stroke-width: 2; }
+.bw-ring { fill: none; stroke: var(--text); opacity: 0.14; pointer-events: none; }
+.bw-hundred { fill: none; stroke: var(--base); stroke-width: 2; stroke-dasharray: 4 3; pointer-events: none; }
+.bw-hub { fill: var(--surface); stroke: var(--muted); }
+.bw-label { fill: var(--text); font-size: 13px; }
+.bw-value { fill: var(--subtle); }
+#tip {
+  position: fixed; z-index: 10; max-width: min(20rem, calc(100vw - 16px)); pointer-events: none;
+  background: var(--surface); border: 1px solid var(--muted); border-radius: 6px;
+  padding: 0.5rem 0.75rem; font-size: 0.85rem; overflow-wrap: anywhere;
+}
+#tip[hidden] { display: none; }

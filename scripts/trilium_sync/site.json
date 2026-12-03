@@ -10,7 +10,9 @@
   },
   "handwritten_pages": [
     "index.html",
-    "projects/index.html"
+    "projects/index.html",
+    "tools/index.html",
+    "tools/bar-wheel/index.html"
   ],
   "tree": [
     {
@@ -25,10 +27,15 @@
     },
     {
       "name": "tools",
+      "path": "tools",
       "children": [
         {
           "name": "prog-calc",
           "path": "tools/prog-calc"
+        },
+        {
+          "name": "bar-wheel",
+          "path": "tools/bar-wheel"
         }
       ]
     },

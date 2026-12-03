@@ -14,7 +14,9 @@ projects/<notes>/          pages generated from Trilium, do not edit by hand
 assets/css/style.css       site stylesheet
 assets/js/terminal.js      the terminal
 assets/img/gen-*           images downloaded from Trilium
+tools/index.html           tools landing page (hand-written)
 tools/prog-calc/           standalone programmer calculator (uses the root style.css)
+tools/bar-wheel/           bar wheel, saved in the browser (Explorer tree refreshed by the import)
 scripts/trilium_sync/      the Trilium import script (see its README)
 ```
 
