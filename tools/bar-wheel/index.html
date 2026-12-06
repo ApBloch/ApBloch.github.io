@@ -183,8 +183,9 @@
     </section>
 
     <div class="bw-side">
-      <section class="pane" aria-label="New entry">
-        <h2 class="pane__title">New entry</h2>
+      <section class="pane" id="entry-pane" aria-labelledby="entry-title">
+        <h2 class="pane__title" id="entry-title">New entry</h2>
+        <p class="bw-note" id="edit-note" hidden></p>
         <form id="entry-form" novalidate>
           <label class="bw-field">Label
             <input id="entry-label" type="text" maxlength="80" autocomplete="off" />
@@ -192,7 +193,8 @@
           <div id="rows"></div>
           <div class="bw-actions">
             <button type="button" id="add-row" aria-label="Add another bar to this entry">+</button>
-            <button type="submit" class="bw-primary">Submit</button>
+            <button type="submit" class="bw-primary" id="entry-submit">Submit</button>
+            <button type="button" id="cancel-edit" hidden>Cancel</button>
           </div>
           <p class="bw-error" id="entry-error" role="alert" hidden></p>
         </form>

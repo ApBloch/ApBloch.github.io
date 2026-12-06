@@ -74,3 +74,12 @@
 #copy-status { margin-top: 0.5rem; color: var(--foam); }
 .bw-confirm { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; margin-top: 0.6rem; }
 .bw #load-yes { border-color: var(--love); }
+
+/* Editing an old entry */
+#history li { margin-bottom: 0.4rem; }
+#history .bw-entry { margin-bottom: 0; user-select: none; }
+.bw .bw-entry.is-editing { border-style: dashed; border-color: var(--entry); }
+.bw .bw-entry-edit { display: block; width: 100%; margin-top: 0.25rem; font-size: 0.85rem; padding: 0.2rem 0.6rem; }
+.bw .bw-entry-edit[hidden] { display: none; }
+.bw .bw-entry-edit:disabled { opacity: 0.6; cursor: default; }
+#edit-note { margin-bottom: 0.6rem; color: var(--gold); }

@@ -6,6 +6,7 @@
   var wheel = $('wheel'), tip = $('tip');
   var data = { bars: [], entries: [] };
   var selected = null;
+  var editing = null;   // id of the entry loaded into the form, if any
 
   function el(tag, cls, text) {
     var e = document.createElement(tag);
@@ -37,8 +38,8 @@
   }
 
   /* ---- Entry colors ---- */
-  // The code-block token colors. Pseudo-random but fixed by each entry's label and time,
-  // so reloads and imports agree, and an entry never matches the one before it.
+  // The code-block token colors. Pseudo-random but fixed by each entry's time, so
+  // reloads, edits and imports agree, and an entry never matches the one before it.
   var PALETTE = ['#56a3c4', 'var(--gold)', 'var(--iris)', 'var(--rose)', 'var(--foam)'];
   var colors = {};
   function pickColors() {
@@ -46,7 +47,7 @@
     colors = {};
     data.entries.forEach(function (entry, i) {
       var h = 2166136261;
-      var key = entry.label + '|' + entry.at;
+      var key = String(entry.at);
       for (var k = 0; k < key.length; k++) h = Math.imul(h ^ key.charCodeAt(k), 16777619) >>> 0;
       last = i ? (last + 1 + h % (PALETTE.length - 1)) % PALETTE.length : h % PALETTE.length;
       colors[entry.id] = PALETTE[last];
@@ -233,11 +234,57 @@
       else items.push({ bar: bar, value: value });
     });
     if (bad) { showError('entry-error', bad); return; }
-    if (!save(function () { store.addEntry(label, items); }, 'entry-error')) return;
+    var id = editing;
+    if (!save(function () {
+      if (id) store.updateEntry(id, label, items);
+      else store.addEntry(label, items);
+    }, 'entry-error')) return;
+    stopEdit();
+    $('entry-label').focus();
+  });
+
+  /* ---- Editing an old entry ---- */
+  // The form doubles as the editor: an entry is loaded into it and Save
+  // replaces its label and rows. Its time and place in the order stay.
+  function startEdit(entry) {
+    editing = entry.id;
+    selected = entry.id;
+    showError('entry-error');
+    $('entry-label').value = entry.label;
+    $('rows').replaceChildren();
+    entry.items.forEach(function (it) {
+      var sel = addRow();
+      sel.value = it.bar;
+      sel.parentNode.querySelector('input').value = String(it.value);
+    });
+    $('entry-title').textContent = 'Edit entry';
+    $('entry-submit').textContent = 'Save';
+    $('cancel-edit').hidden = false;
+    $('edit-note').textContent = 'Editing the entry from ' + when(entry.at) + '.';
+    $('edit-note').hidden = false;
+    drawWheel();
+    drawHistory();
+    $('entry-pane').scrollIntoView({ block: 'nearest' });
+    $('entry-label').focus();
+  }
+  function stopEdit() {
+    var was = editing;
+    editing = null;
     $('entry-label').value = '';
     $('rows').replaceChildren();
     addRow();
-    $('entry-label').focus();
+    showError('entry-error');
+    $('entry-title').textContent = 'New entry';
+    $('entry-submit').textContent = 'Submit';
+    $('cancel-edit').hidden = true;
+    $('edit-note').hidden = true;
+    return was;
+  }
+  $('cancel-edit').addEventListener('click', function () {
+    var id = stopEdit();
+    drawHistory();
+    var back = document.querySelector('[data-edit="' + id + '"]');
+    (back || $('entry-label')).focus();
   });
 
   /* ---- Bars ---- */
@@ -297,6 +344,8 @@
     data.entries.slice().reverse().forEach(function (entry) {
       var li = el('li'), btn = el('button', 'bw-entry');
       btn.type = 'button';
+      btn.title = 'Click to highlight, double-click to edit';
+      if (editing === entry.id) btn.classList.add('is-editing');
       btn.style.setProperty('--entry', colors[entry.id]);
       btn.setAttribute('aria-pressed', String(selected === entry.id));
       var top = el('span', 'bw-entry__top');
@@ -312,9 +361,21 @@
         Array.from(list.querySelectorAll('.bw-entry')).forEach(function (b) {
           b.setAttribute('aria-pressed', String(b === btn && selected !== null));
         });
+        Array.from(list.querySelectorAll('.bw-entry-edit')).forEach(function (b) {
+          b.hidden = b.dataset.edit !== selected;
+        });
         drawWheel();
       });
       li.appendChild(btn);
+      btn.addEventListener('dblclick', function () { startEdit(entry); });
+      var edit = el('button', 'bw-entry-edit', editing === entry.id ? 'Editing' : 'Edit');
+      edit.type = 'button';
+      edit.dataset.edit = entry.id;
+      edit.hidden = selected !== entry.id;
+      edit.disabled = editing === entry.id;
+      edit.setAttribute('aria-label', 'Edit entry ' + entry.label);
+      edit.addEventListener('click', function () { startEdit(entry); });
+      li.appendChild(edit);
       list.appendChild(li);
     });
   }
@@ -413,6 +474,7 @@
   try {
     store.subscribe(function (d) {
       data = d;
+      if (editing && !d.entries.some(function (e) { return e.id === editing; })) stopEdit();
       pickColors();
       Array.from(document.querySelectorAll('#rows select')).forEach(fillSelect);
       drawWheel(); drawBars(); drawHistory(); drawExport();

@@ -69,6 +69,11 @@
         });
       });
     },
+    updateEntry: function (id, label, items) {
+      change(function (d) {
+        d.entries.forEach(function (e) { if (e.id === id) { e.label = label; e.items = items; } });
+      });
+    },
     addEntry: function (label, items) {
       change(function (d) {
         d.entries.push({ id: newId(), label: label, at: Date.now(), items: items });
