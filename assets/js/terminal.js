@@ -2,8 +2,8 @@
    without it. It builds its file tree from the Explorer markup on the page,
    so it can only ever list what the Explorer lists.
 
-   The terminal keeps its state (folder, history, output) while you move between
-   pages, in sessionStorage. That lasts until the tab is closed. */
+   The terminal always starts in the folder of the page you are on. It keeps its
+   history and output while you move between pages, in sessionStorage. That lasts until the tab is closed. */
 (function () {
   'use strict';
 
@@ -91,7 +91,8 @@
     try { window.sessionStorage.setItem(STORE, JSON.stringify(state)); } catch (e) { /* ignore */ }
   }
 
-  /* Where the terminal starts: where it was left, otherwise the folder of this page */
+  /* Where the terminal starts: the folder of this page. A page the Explorer does
+     not list (such as the 404 page) keeps the folder from before. */
   function stackFromNames(names) {
     var s = [root];
     for (var i = 0; i < names.length; i++) {
@@ -106,18 +107,17 @@
     return s;
   }
 
-  var stack = state.cwd ? stackFromNames(state.cwd) : null;
-  if (!stack) {
-    stack = [root];
-    var here0 = findCurrent(root, [root]);
-    if (here0) stack = here0[here0.length - 1].dir ? here0 : here0.slice(0, -1);
-  }
+  var stack = null;
+  var here0 = findCurrent(root, [root]);
+  if (here0) stack = here0[here0.length - 1].dir ? here0 : here0.slice(0, -1);
+  else if (state.cwd) stack = stackFromNames(state.cwd);
+  if (!stack) stack = [root];
 
   function rememberCwd() {
     state.cwd = stack.slice(1).map(function (n) { return stripSlash(n.name); });
     save();
   }
-  rememberCwd();       /* the starting folder counts too: only typing may change it */
+  rememberCwd();
 
   /* ---- DOM ---- */
   var log = document.createElement('div');
