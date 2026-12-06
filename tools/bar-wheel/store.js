@@ -55,6 +55,20 @@
     clear: function () {
       change(function (d) { d.bars = []; d.entries = []; });
     },
+    // Replaces everything with parsed text from BarWheelFormat.fromText.
+    load: function (parsed) {
+      var ids = {}, now = Date.now();
+      change(function (d) {
+        d.bars = parsed.bars.map(function (name) {
+          ids[name] = newId();
+          return { id: ids[name], name: name, at: now };
+        });
+        d.entries = parsed.entries.map(function (e) {
+          return { id: newId(), label: e.label, at: e.at,
+            items: e.items.map(function (it) { return { bar: ids[it.bar], value: it.value }; }) };
+        });
+      });
+    },
     addEntry: function (label, items) {
       change(function (d) {
         d.entries.push({ id: newId(), label: label, at: Date.now(), items: items });

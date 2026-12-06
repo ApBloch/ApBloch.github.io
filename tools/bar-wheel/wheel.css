@@ -58,3 +58,19 @@
   padding: 0.5rem 0.75rem; font-size: 0.85rem; overflow-wrap: anywhere;
 }
 #tip[hidden] { display: none; }
+
+/* Export and Import */
+.bw-clear { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
+.bw .bw-clear button[aria-expanded="true"] { border-color: var(--iris); color: var(--iris); }
+.bw-data { margin-bottom: 1.5rem; }
+.bw-data textarea {
+  display: block; width: 100%; margin: 0.6rem 0; resize: vertical; min-height: 8rem;
+  font: inherit; font-size: 0.85rem; line-height: 1.45; color: var(--text); background: var(--surface);
+  border: 1px solid var(--muted); border-radius: 4px; padding: 0.5rem 0.6rem;
+}
+.bw-data .bw-primary { flex: 0 0 auto; }
+.bw-note { color: var(--subtle); }
+.bw-note:empty { display: none; }
+#copy-status { margin-top: 0.5rem; color: var(--foam); }
+.bw-confirm { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; margin-top: 0.6rem; }
+.bw #load-yes { border-color: var(--love); }

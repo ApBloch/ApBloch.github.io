@@ -37,8 +37,8 @@
   }
 
   /* ---- Entry colors ---- */
-  // The code-block token colors. Pseudo-random but fixed by each entry's id, so
-  // reloads agree, and an entry never matches the one before it.
+  // The code-block token colors. Pseudo-random but fixed by each entry's label and time,
+  // so reloads and imports agree, and an entry never matches the one before it.
   var PALETTE = ['#56a3c4', 'var(--gold)', 'var(--iris)', 'var(--rose)', 'var(--foam)'];
   var colors = {};
   function pickColors() {
@@ -46,7 +46,8 @@
     colors = {};
     data.entries.forEach(function (entry, i) {
       var h = 2166136261;
-      for (var k = 0; k < entry.id.length; k++) h = Math.imul(h ^ entry.id.charCodeAt(k), 16777619) >>> 0;
+      var key = entry.label + '|' + entry.at;
+      for (var k = 0; k < key.length; k++) h = Math.imul(h ^ key.charCodeAt(k), 16777619) >>> 0;
       last = i ? (last + 1 + h % (PALETTE.length - 1)) % PALETTE.length : h % PALETTE.length;
       colors[entry.id] = PALETTE[last];
     });
@@ -240,11 +241,15 @@
   });
 
   /* ---- Bars ---- */
+  function nameTaken(name, exceptId) {
+    return data.bars.some(function (b) { return b.id !== exceptId && window.BarWheelFormat.sameName(b.name, name); });
+  }
   $('bar-form').addEventListener('submit', function (e) {
     e.preventDefault();
     showError('bar-error');
     var name = $('bar-name').value.trim();
     if (!name) { showError('bar-error', 'Enter a name.'); return; }
+    if (nameTaken(name)) { showError('bar-error', 'There is already a bar named "' + name + '".'); return; }
     if (save(function () { store.addBar(name); }, 'bar-error')) $('bar-name').value = '';
   });
   function drawBars() {
@@ -261,6 +266,12 @@
           var bar = data.bars.find(function (x) { return x.id === li.dataset.id; });
           var name = input.value.trim();
           if (!name) { input.value = bar.name; return; }
+          if (nameTaken(name, bar.id)) {
+            showError('bar-error', 'There is already a bar named "' + name + '".');
+            input.value = bar.name;
+            return;
+          }
+          showError('bar-error');
           if (name !== bar.name) save(function () { store.renameBar(bar.id, name); }, 'bar-error');
         });
         input.addEventListener('keydown', function (e) { if (e.key === 'Enter') input.blur(); });
@@ -327,6 +338,76 @@
     $('bar-name').focus();
   });
 
+  /* ---- Export and Import ---- */
+  var fmt2 = window.BarWheelFormat, panel = null;
+  function openPanel(which) {
+    panel = panel === which ? null : which;   // the same button again closes it
+    $('data-pane').hidden = !panel;
+    $('export-box').hidden = panel !== 'export';
+    $('import-box').hidden = panel !== 'import';
+    $('data-title').textContent = panel === 'import' ? 'Import' : 'Export';
+    $('open-export').setAttribute('aria-expanded', String(panel === 'export'));
+    $('open-import').setAttribute('aria-expanded', String(panel === 'import'));
+    $('copy-status').textContent = '';
+    askLoad(null);
+    showError('import-error');
+    if (panel === 'export') { drawExport(); $('export-text').focus(); }
+    if (panel === 'import') $('import-text').focus();
+  }
+  function drawExport() {
+    if (panel === 'export') $('export-text').value = fmt2.toText(data);
+  }
+  $('open-export').addEventListener('click', function () { openPanel('export'); });
+  $('open-import').addEventListener('click', function () { openPanel('import'); });
+  Array.from(document.querySelectorAll('.data-close')).forEach(function (b) {
+    b.addEventListener('click', function () { var was = panel; openPanel(panel); $(was === 'import' ? 'open-import' : 'open-export').focus(); });
+  });
+
+  $('copy').addEventListener('click', function () {
+    var box = $('export-text'), done = function (ok) {
+      $('copy-status').textContent = ok ? 'Copied.' : 'Could not copy. Select the text and copy it yourself.';
+    };
+    function fallback() {
+      box.focus(); box.select();
+      try { done(document.execCommand('copy')); } catch (e) { done(false); }
+    }
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(box.value).then(function () { done(true); }, fallback);
+    else fallback();
+  });
+
+  function count(n, one, many) { return n + ' ' + (n === 1 ? one : many || one + 's'); }
+  var pending = null;
+  function askLoad(parsed) {
+    pending = parsed;
+    $('load-ask').hidden = !parsed;
+    $('import-actions').hidden = !!parsed;
+    if (parsed) {
+      $('load-ask-text').textContent = 'Replace the current ' + count(data.bars.length, 'bar') + ' and ' + count(data.entries.length, 'entry', 'entries') +
+        ' with ' + count(parsed.bars.length, 'bar') + ' and ' + count(parsed.entries.length, 'entry', 'entries') + '?';
+      $('load-no').focus();
+    }
+  }
+  function load(parsed) {
+    if (!save(function () { store.load(parsed); }, 'import-error')) return;
+    selected = null;
+    $('import-text').value = '';
+    $('rows').replaceChildren();
+    addRow();
+    openPanel(null);
+    $('open-import').focus();
+  }
+  $('load').addEventListener('click', function () {
+    showError('import-error');
+    var parsed;
+    try { parsed = fmt2.fromText($('import-text').value); }
+    catch (e) { showError('import-error', e.message); return; }
+    if (data.bars.length || data.entries.length) askLoad(parsed);
+    else load(parsed);
+  });
+  $('load-yes').addEventListener('click', function () { load(pending); });
+  $('load-no').addEventListener('click', function () { askLoad(null); $('load').focus(); });
+  $('import-text').addEventListener('input', function () { askLoad(null); showError('import-error'); });
+
   /* ---- Start ---- */
   addRow();
   try {
@@ -334,7 +415,7 @@
       data = d;
       pickColors();
       Array.from(document.querySelectorAll('#rows select')).forEach(fillSelect);
-      drawWheel(); drawBars(); drawHistory();
+      drawWheel(); drawBars(); drawHistory(); drawExport();
     });
   } catch (e) {
     showError('store-error', 'This browser is blocking storage, so nothing can be saved here.');

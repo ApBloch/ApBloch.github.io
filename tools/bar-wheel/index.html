@@ -128,6 +128,8 @@
         <h1>Bar Wheel</h1>
         <p>Saved in this browser only</p>
         <div class="bw-clear">
+          <button type="button" id="open-export" aria-expanded="false" aria-controls="data-pane">Export</button>
+          <button type="button" id="open-import" aria-expanded="false" aria-controls="data-pane">Import</button>
           <button type="button" id="clear">Clear</button>
           <span id="clear-ask" hidden>
             Delete all bars and entries?
@@ -137,6 +139,34 @@
         </div>
       </header>
       <p class="bw-error" id="store-error" role="alert" hidden></p>
+
+      <section class="pane bw-data" id="data-pane" aria-labelledby="data-title" hidden>
+        <h2 class="pane__title" id="data-title">Export</h2>
+        <div id="export-box">
+          <p class="bw-note">This setup as text. Copy it to save or share it, then load it with Import.</p>
+          <textarea id="export-text" rows="12" readonly spellcheck="false" aria-label="Exported setup"></textarea>
+          <div class="bw-actions">
+            <button type="button" id="copy" class="bw-primary">Copy</button>
+            <button type="button" class="data-close">Close</button>
+          </div>
+          <p class="bw-note" id="copy-status" role="status"></p>
+        </div>
+        <div id="import-box" hidden>
+          <p class="bw-note">Paste text from Export. Loading replaces all current bars and entries.</p>
+          <textarea id="import-text" rows="12" spellcheck="false" aria-label="Setup to load"
+            placeholder='{ "bars": ["Focus"], "entries": [ { "label": "Monday", "items": [ { "bar": "Focus", "value": 30 } ] } ] }'></textarea>
+          <div class="bw-actions" id="import-actions">
+            <button type="button" id="load" class="bw-primary">Load</button>
+            <button type="button" class="data-close">Close</button>
+          </div>
+          <p class="bw-confirm" id="load-ask" hidden>
+            <span id="load-ask-text"></span>
+            <button type="button" id="load-yes">Replace</button>
+            <button type="button" id="load-no">Cancel</button>
+          </p>
+          <p class="bw-error" id="import-error" role="alert" hidden></p>
+        </div>
+      </section>
 
       <section class="bw-add" aria-label="Add bar">
         <form id="bar-form" class="bw-inline" novalidate>
@@ -203,6 +233,7 @@
   <div id="tip" role="status" hidden></div>
 
   <script src="../../assets/js/terminal.js" defer></script>
+  <script src="format.js" defer></script>
   <script src="store.js" defer></script>
   <script src="wheel.js" defer></script>
 </body>
